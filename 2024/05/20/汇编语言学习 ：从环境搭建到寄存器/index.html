@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>汇编语言学习 | quil</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="汇编语言学习笔记：从 Hello World 到寄存器与内存分段汇编语言将二进制指令用人类可读的助记符（Mnemonic）来表示。例如：mov eax, 42，其中 mov 是助记符，eax 是目标操作数，42 是源操作数。汇编器（Assembler）负责将这些助记符翻译回 CPU 可以执行的机器码。 X86 是最广泛使用的桌面和服务器 CPU 架构，是学习汇编语言的理想平台。本文基于 Linux">
+<meta property="og:type" content="article">
+<meta property="og:title" content="汇编语言学习">
+<meta property="og:url" content="http://example.com/2024/05/20/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%20%EF%BC%9A%E4%BB%8E%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E5%88%B0%E5%AF%84%E5%AD%98%E5%99%A8/index.html">
+<meta property="og:site_name" content="quil">
+<meta property="og:description" content="汇编语言学习笔记：从 Hello World 到寄存器与内存分段汇编语言将二进制指令用人类可读的助记符（Mnemonic）来表示。例如：mov eax, 42，其中 mov 是助记符，eax 是目标操作数，42 是源操作数。汇编器（Assembler）负责将这些助记符翻译回 CPU 可以执行的机器码。 X86 是最广泛使用的桌面和服务器 CPU 架构，是学习汇编语言的理想平台。本文基于 Linux">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2024-05-20T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T10:05:43.239Z">
+<meta property="article:author" content="quill">
+<meta property="article:tag" content="汇编语言">
+<meta property="article:tag" content="NASM">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="x86">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="quil" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">quil</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-汇编语言学习 ：从环境搭建到寄存器" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2024/05/20/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%20%EF%BC%9A%E4%BB%8E%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E5%88%B0%E5%AF%84%E5%AD%98%E5%99%A8/" class="article-date">
+  <time class="dt-published" datetime="2024-05-20T02:00:00.000Z" itemprop="datePublished">2024-05-20</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/%E7%BC%96%E7%A8%8B%E5%AD%A6%E4%B9%A0/">编程学习</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      汇编语言学习
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <h1 id="汇编语言学习笔记：从-Hello-World-到寄存器与内存分段"><a href="#汇编语言学习笔记：从-Hello-World-到寄存器与内存分段" class="headerlink" title="汇编语言学习笔记：从 Hello World 到寄存器与内存分段"></a>汇编语言学习笔记：从 Hello World 到寄存器与内存分段</h1><p>汇编语言将二进制指令用人类可读的助记符（Mnemonic）来表示。例如：<code>mov eax, 42</code>，其中 <code>mov</code> 是助记符，<code>eax</code> 是目标操作数，<code>42</code> 是源操作数。汇编器（Assembler）负责将这些助记符翻译回 CPU 可以执行的机器码。</p>
+<p>X86 是最广泛使用的桌面和服务器 CPU 架构，是学习汇编语言的理想平台。本文基于 Linux 32 位保护模式，记录 NASM 汇编的基础语法、程序结构、内存分段与寄存器知识。</p>
+<h2 id="一、Linux-汇编语言学习环境搭建"><a href="#一、Linux-汇编语言学习环境搭建" class="headerlink" title="一、Linux 汇编语言学习环境搭建"></a>一、Linux 汇编语言学习环境搭建</h2><h3 id="1-安装-NASM-汇编器"><a href="#1-安装-NASM-汇编器" class="headerlink" title="1. 安装 NASM 汇编器"></a>1. 安装 NASM 汇编器</h3><p>在 Linux 系统上，使用 <code>apt</code> 包管理器安装：</p>
+<pre><code class="bash">sudo apt update
+sudo apt install nasm
+验证是否安装成功：
+
+bash
+nasm -version
+看到类似 NASM version 2.16.01 的版本号说明安装成功。
+
+敲重点：汇编器生成的是目标文件（.o 文件），不能直接运行，需要连接器转化为可执行文件。因此使用 gcc 或 ld 来链接。GDB 是 Linux 下最常用的调试器，可以单步执行程序、查看寄存器状态、检查内存内容。
+
+2. 第一个汇编程序：Hello, runoob!
+创建文件 hello.asm：
+
+nasm
+; 文件路径: hello.asm
+; 第一个汇编程序：打印 Hello, runoob!
+; NASM 语法，Linux 32 位
+section .data                   ; 数据段：存放已初始化的数据
+    msg db &#39;Hello, runoob!&#39;, 0xA ; 定义字符串 msg, 0xA 是换行符
+    len equ $ - msg              ; 计算字符串长度：当前地址 - msg 起始地址
+
+section .text                   ; 代码段：存放可执行指令
+global _start                   ; 声明 _start 为程序入口点
+
+_start:                         ; 程序入口
+    ; 系统调用 sys_write (4)：向 stdout 输出字符串
+    mov eax, 4                  ; 系统调用号 4 = sys_write
+    mov ebx, 1                  ; 文件描述符 1 = stdout (标准输出)
+    mov ecx, msg                ; 要输出的字符串地址
+    mov edx, len                ; 字符串长度
+    int 0x80                    ; 触发中断，执行系统调用
+
+    ; 系统调用 sys_exit (1)：正常退出程序
+    mov eax, 1                  ; 系统调用号 1 = sys_exit
+    mov ebx, 0                  ; 返回值 0 = 正常退出
+    int 0x80                    ; 触发中断，执行系统调用
+3. 编译和运行
+整个编译运行流程如下：
+
+text
+hello.asm  --(nasm -f elf32)--&gt;  hello.o  --(ld)--&gt;  hello  --(./hello)--&gt;  运行输出
+如果你需要插入流程图图片，可以这样写（图片放在与文章同名的资源文件夹中）：
+
+&#123;% asset_img compile-flow.png 汇编编译运行流程图 %&#125;
+
+1. 汇编：将 .asm 文件转为 .o 目标文件
+
+bash
+nasm -f elf32 hello.asm -o hello.o
+nasm：正在调用的汇编器程序本身。
+
+-f &lt;format&gt;：-f 是 --format 的缩写，用来指定输出文件格式。如果不加这个参数，NASM 默认生成的是最原始的 bin 格式，而不是 Linux 链接器能识别的目标文件。
+
+elf32：希望生成的具体格式。ELF（Executable and Linkable Format）是 Linux 系统下标准的可执行与可链接格式，elf32 代表生成的是 32 位的 ELF 目标文件。
+
+2. 链接：将 .o 转为可执行文件
+
+bash
+ld -m elf_i386 hello.o -o hello
+ld：连接器。
+
+-m elf_i386：指定输出格式。
+
+3. 运行：
+
+bash
+./hello
+成功打印 Hello, runoob!。
+
+二、代码结构解析
+逐段理解上面的程序：
+
+部分	代码	说明
+数据段声明	section .data	声明数据段，存放变量和常量
+字符串定义	msg db &#39;Hello, runoob!&#39;, 0xA	db 定义字节序列，0xA 是换行符 ASCII 码
+长度计算	len equ $ - msg	$ 代表当前地址，减去 msg 地址得到字符串长度
+代码段声明	section .text	声明代码段，存放指令
+入口声明	global _start	将 _start 导出为全局符号，链接器需要它
+入口标签	_start:	程序开始执行的位置
+int 0x80 是 Linux 32 位系统调用指令。它触发一个软件中断，让内核执行我们通过 eax 指定的系统调用，这是用户程序和操作系统内核之间的桥梁。
+
+三、汇编语言基础语法
+1. 汇编程序的基本结构
+段 (Section)	用途	特点
+.data	存放已初始化的全局变量和常量	编译时确定大小和内容，存入可执行文件
+.bss	存放未初始化的全局变量	只在运行时分配空间，不占用可执行文件大小
+.text	存放可执行的机器指令	只读，包含程序的全部逻辑代码
+至少需要 .text 段才能构成一个有效的汇编程序。如果没有数据，可以省略 .data 和 .bss 段。
+
+基本结构示例（structure.asm）：
+
+nasm
+section .data           ; 数据段：存放已初始化的数据
+    msg db &#39;Hello, RUNOOB!&#39;, 0xA
+    len equ $ - msg
+
+section .bss            ; BSS 段：存放未初始化的数据
+    buffer resb 64      ; 预留 64 字节的缓冲区
+
+section .text           ; 代码段：存放可执行指令
+global _start
+_start:
+    ; 这里写程序逻辑
+    mov eax, 4
+    mov ebx, 1
+    mov ecx, msg
+    mov edx, len
+    int 0x80
+
+    mov eax, 1
+    mov ebx, 0
+    int 0x80
+2. 汇编语句的格式
+text
+[标签:] 指令助记符 [操作数 1 [, 操作数 2 [, 操作数 3]]] [; 注释]
+部分	是否必须	说明
+标签 (Label)	可选	代表一个内存地址的符号名，以冒号结尾
+指令助记符	必须	如 mov、add、sub 等，告诉 CPU 要做什么
+操作数	可选（部分指令无操作数）	指令操作的数据对象，可为寄存器、内存地址、立即数
+注释	可选	以分号开头，一直延续到行尾
+各种语句格式示例：
+
+nasm
+; 只有指令, 无操作数
+ret                     ; 从子程序返回
+
+; 指令 + 单个操作数
+push eax                ; 将 eax 的值压入栈中
+inc ecx                 ; ecx 加 1
+
+; 指令 + 两个操作数 (最常见)
+mov eax, 42             ; 将 42 复制到 eax 寄存器
+add ebx, ecx            ; ebx = ebx + ecx
+
+; 带有标签
+loop_start:             ; 标签: 标记循环开始位置
+    dec ecx             ; ecx 减 1
+    jnz loop_start      ; 如果 ecx 不为 0, 跳回 loop_start
+3. 注释规范
+NASM 使用分号（;）表示注释，从分号到行尾的内容都会被汇编器忽略。汇编代码中注释极其重要，没有注释的汇编代码过几周连作者自己都可能看不懂。养成每条指令都写注释的习惯。
+
+4. 标识符命名规则
+标识符（标签、变量名、常量名等）须遵循以下规则：
+
+规则	说明
+组成字符	字母、数字、下划线、点、问号 ?、@、$、# 等
+起始字符	必须以字母、下划线、点或问号开头，不能以数字开头
+大小写	默认区分大小写（可通过编译选项修改）
+保留字	不能和指令助记符、寄存器名或 NASM 关键字重名
+示例：
+
+nasm
+; 合法的标识符
+my_variable:            ; 字母开头 + 下划线
+.loop_start:            ; 点开头 (局部标签)
+?error_handler:         ; 问号开头
+counter2:               ; 字母 + 数字
+
+; 不合法的标识符 (仅供参考, 不要使用)
+; 1st_value:            ; 错误: 不能以数字开头
+; mov:                  ; 错误: mov 是保留字
+; my-variable:          ; 错误: 减号不是合法字符
+5. 伪指令
+伪指令是给汇编器的指令，不是给 CPU 的指令，用于控制汇编过程和定义数据结构。
+
+伪指令	用途	示例
+db	定义字节（1 字节）	byte_val db 0x55
+dw	定义字（2 字节）	word_val dw 0x1234
+dd	定义双字（4 字节）	dword_val dd 0x12345678
+equ	定义常量	MAX_SIZE equ 256
+resb	预留字节空间	buffer resb 128
+resw	预留字空间	wbuf resw 64
+resd	预留双字空间	dbuf resd 32
+%define	宏定义常量	%define COUNT 10
+6. 大小写规范
+NASM 默认对标签和标识符区分大小写：
+
+nasm
+section .data
+    msg db &#39;RUNOOB&#39;, 0  ; 定义变量 msg
+
+section .text
+global _start
+_start:
+    mov eax, MSG        ; 错误: MSG 和 msg 不同 (除非开启忽略大小写)
+    mov eax, msg        ; 正确: msg 与定义完全一致
+
+    MOV EAX, 42         ; 语法正确: 指令助记符不区分大小写
+    mov eax, 42         ; 推荐写法: 用小写, 可读性更好
+指令助记符和寄存器名不区分大小写，但推荐的风格是统一小写。
+
+7. 数值表示方式
+NASM 支持多种进制的数值表示：
+
+nasm
+; NASM 中不同进制的表示方式
+mov eax, 42             ; 十进制: 直接写数字
+mov eax, 0x2A           ; 十六进制: 0x 前缀 (推荐写法)
+mov eax, 2Ah            ; 十六进制: h 后缀
+mov eax, 0o52           ; 八进制: 0o 前缀
+mov eax, 52o            ; 八进制: o 后缀
+mov eax, 101010b        ; 二进制: b 后缀
+mov eax, 0b101010       ; 二进制: 0b 前缀
+推荐使用 0x 前缀表示十六进制（如 0x2A），这样不容易和标签混淆。
+
+四、内存分段
+物理地址 = 段地址 × 16 + 偏移地址。
+
+1. 三种基本段
+一个典型的汇编程序使用三个主要段：
+
+段名称	英文名	用途	对应的 Section
+代码段	Code Segment	存放可执行的机器指令	section .text
+数据段	Data Segment	存放已初始化的全局变量	section .data
+栈段	Stack Segment	存放函数调用信息、局部变量	操作系统自动管理
+代码段： 存放程序的全部基本指令，是只读、可执行的内存区域。操作系统在加载程序时，将代码段映射到只读内存页，防止程序意外修改指令。
+
+nasm
+; 文件路径: code_segment.asm
+; 演示代码段使用
+section .text           ; 开始代码段
+global _start
+_start:
+    mov eax, 1          ; 这些指令都存放在代码段中
+    mov ebx, 0
+    int 0x80
+
+; 以下是一个辅助函数，也存放在代码段
+my_function:
+    mov eax, 42
+    ret
+数据段： 存放程序中已初始化的全局变量。数据段是可读可写的，程序运行时可以修改其中的内容。
+
+nasm
+; 文件路径: data_segment.asm
+; 演示数据段使用
+section .data
+    ; 定义各种类型的已初始化变量
+    msg db &#39;Hello, runoob!&#39;, 0  ; 字符串变量（字节序列）
+    count db 100                 ; 字节变量，初始值 100
+    pi dd 314159                 ; 双字变量，存放 π 的近似值 × 100000
+    array db 1, 2, 3, 4, 5       ; 字节数组
+
+section .text
+global _start
+_start:
+    ; 读取数据段中的变量
+    mov al, [count]     ; 将 count 的值 (100) 加载到 al 寄存器
+    ; ...
+    mov eax, 1
+    mov ebx, 0
+    int 0x80
+BSS 段： 存放未初始化的全局变量。与数据段不同，BSS 段在可执行文件中不占用实际空间，只在程序加载时由操作系统分配内存并清零。
+
+nasm
+; 文件路径: bss_segment.asm
+; 演示 BSS 段使用
+section .bss
+    buffer resb 256     ; 预留 256 字节的缓冲区（未初始化）
+    num_array resd 100  ; 预留 100 个双字（400 字节）
+
+section .data
+    ; 已初始化数据
+
+section .text
+global _start
+_start:
+    ; 使用 BSS 段的缓冲区
+    mov byte [buffer], &#39;A&#39;  ; 向缓冲区写入字符 &#39;A&#39;
+    ; ...
+    mov eax, 1
+    mov ebx, 0
+    int 0x80
+将未初始化的数据放在 BSS 段而不是 .data 段中，可以减小可执行文件的体积。例如，一个 10KB 的未初始化缓冲区在 BSS 段中不占用文件大小，但如果放在 .data 段中则会让文件增大 10KB。
+
+2. 段寄存器
+x86 架构有 6 个段寄存器，用于跟踪当前正在使用的段：
+
+段寄存器	英文全称	用途
+CS	Code Segment	指向代码段，存放当前执行指令所在的段基址
+DS	Data Segment	指向数据段，存放大部分数据访问的段基址
+SS	Stack Segment	指向栈段，存放栈所在的段基址
+ES	Extra Segment	附加段寄存器，用于字符串操作等额外数据段
+FS	General Purpose	通用段寄存器，常用于线程局部存储
+GS	General Purpose	通用段寄存器，常用于线程局部存储
+在 32 位保护模式下，程序员通常不需要手动设置段寄存器，操作系统和链接器会处理好。
+
+3. Linux 进程内存布局
+一个运行中的程序在内存中的分布大致如下。如果你需要插入内存布局图，可以这样写：
+
+&#123;% asset_img memory-layout.png Linux 进程内存布局 %&#125;
+
+text
+高地址
++----------------+
+| 栈 (Stack)     | &lt;-- SS:ESP 指向栈顶，向下增长
++----------------+
+| 空闲内存       |
++----------------+
+| BSS 段 (.bss)  | 未初始化的全局变量
++----------------+
+| 数据段 (.data) | 已初始化的全局变量
++----------------+
+| 代码段 (.text) | 程序指令（只读）
++----------------+
+| 保留区域       | 操作系统使用
++----------------+
+低地址
+4. 实模式 vs 保护模式
+特性	实模式（16 位）	保护模式（32 位）
+内存寻址	段地址 × 16 + 偏移	段选择子查描述符表 + 偏移
+最大内存	1MB	4GB（32 位）
+内存保护	无保护	有页级和段级保护
+多任务	不支持	支持
+寻址方式	segment:offset	selector:offset（通过描述符表）
+本教程主要介绍 32 位保护模式下的汇编编程。在这种模式下，段的概念更多地是对内存区域的逻辑划分，物理地址由分页机制管理。你可以把 section .data/.bss/.text 简单地理解为程序不同部分在内存中的标记。
+
+五、寄存器
+在汇编语言中，绝大多数运算都是围绕寄存器展开的——数据从内存加载到寄存器，在寄存器中完成运算，再将结果存回内存。可以把寄存器理解成 CPU 的工作台，工作台上的工具随时可用；内存像是仓库，需要走过去取放。
+
+1. 通用寄存器
+通用寄存器（General Purpose Registers）是最常用的寄存器，用于存放运算数据和临时结果。x86 提供了 8 个 32 位通用寄存器：
+
+32 位	16 位	低 8 位	高 8 位（低 16 位）	主要用途
+EAX	AX	AL	AH	累加器，存放函数返回值、算术运算结果
+EBX	BX	BL	BH	基址寄存器，常用于存放内存基地址
+ECX	CX	CL	CH	计数器，常用于循环计数和移位
+EDX	DX	DL	DH	数据寄存器，存放乘除法的高位结果
+ESI	SI	SIL	-	源变址寄存器，字符串操作的源地址
+EDI	DI	DIL	-	目的变址寄存器，字符串操作的目标地址
+EBP	BP	BPL	-	基址指针，指向当前栈帧的底部
+ESP	SP	SPL	-	栈指针，始终指向栈顶
+名称规律：E 前缀表示 Extended（扩展到 32 位），X 后缀表示可拆分为高低字节。
+
+示例：演示寄存器的各部分访问
+
+nasm
+; 文件路径: register_parts.asm
+section .text
+global _start
+_start:
+    mov eax, 0x12345678     ; 完整的 32 位寄存器
+    ; 此时：EAX = 0x12345678
+    ;       AX  = 0x5678 (低 16 位)
+    ;       AH  = 0x56 (高 8 位, 指 AX 的高 8 位)
+    ;       AL  = 0x78 (低 8 位)
+
+    mov ax, 0xAABB          ; 修改 AX (低 16 位)
+    ; 此时：EAX = 0x1234AABB (高 16 位保持不变！)
+    ;       AX  = 0xAABB
+    ;       AL  = 0xBB
+
+    mov al, 0xCC            ; 修改 AL (最低 8 位)
+    ; 此时：EAX = 0x1234AACC (只有低 8 位变了)
+    ;       AX  = 0xAACC
+    ;       AL  = 0xCC
+
+    mov eax, 1
+    mov ebx, 0
+    int 0x80
+注意：修改 32 位寄存器的低 16 位（如 AX）时，高 16 位保持不变。但将 32 位寄存器作为目标操作数时，会覆盖整个 32 位。这是初学者容易出错的地方。
+
+2. 段寄存器
+段寄存器用于指定当前使用的内存段：
+
+寄存器	名称	用途
+CS	代码段寄存器	指向当前指令所在的段
+DS	数据段寄存器	指向数据所在的段
+SS	栈段寄存器	指向栈所在的段
+ES	附加段寄存器	额外的数据段
+FS	附加段寄存器	通用，常用于线程局部存储
+GS	附加段寄存器	通用，常用于线程局部存储
+在 32 位保护模式下编程时，操作系统已经设置好了段寄存器，你通常不需要手动修改它们。
+
+3. 指针与变址寄存器
+这些寄存器主要用于访问内存，存放内存地址：
+
+ESI / EDI：源变址 / 目的变址，常用于字符串操作。
+
+EBP：基址指针，指向当前栈帧底部。
+
+ESP：栈指针，始终指向栈顶。
+
+
+  
+</code></pre>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2024/05/20/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%20%EF%BC%9A%E4%BB%8E%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E5%88%B0%E5%AF%84%E5%AD%98%E5%99%A8/" data-id="cmxhehz6e0004pwvg1jfl2teg" data-title="汇编语言学习" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Linux/" rel="tag">Linux</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/NASM/" rel="tag">NASM</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/x86/" rel="tag">x86</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80/" rel="tag">汇编语言</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/09/09/hello-world/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">前一篇</strong>
+      <div class="article-nav-title">
+        
+          Hello World
+        
+      </div>
+    </a>
+  
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/%E7%BC%96%E7%A8%8B%E5%AD%A6%E4%B9%A0/">编程学习</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/C%E8%AF%AD%E8%A8%80-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" rel="tag">-C语言 -学习笔记</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Linux/" rel="tag">Linux</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/NASM/" rel="tag">NASM</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/x86/" rel="tag">x86</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80/" rel="tag">汇编语言</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/C%E8%AF%AD%E8%A8%80-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" style="font-size: 10px;">-C语言 -学习笔记</a> <a href="/tags/Linux/" style="font-size: 10px;">Linux</a> <a href="/tags/NASM/" style="font-size: 10px;">NASM</a> <a href="/tags/x86/" style="font-size: 10px;">x86</a> <a href="/tags/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80/" style="font-size: 10px;">汇编语言</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/09/">九月 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2024/05/">五月 2024</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/09/22/%E5%AD%A6%E4%B9%A0C%E8%AF%AD%E8%A8%80-1/">学习C语言</a>
+          </li>
+        
+          <li>
+            <a href="/2026/09/21/%E5%AD%A6%E4%B9%A0C%E8%AF%AD%E8%A8%80/">学习C语言</a>
+          </li>
+        
+          <li>
+            <a href="/2026/09/09/hello-world/">Hello World</a>
+          </li>
+        
+          <li>
+            <a href="/2024/05/20/%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80%E5%AD%A6%E4%B9%A0%20%EF%BC%9A%E4%BB%8E%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA%E5%88%B0%E5%AF%84%E5%AD%98%E5%99%A8/">汇编语言学习</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 quill<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
